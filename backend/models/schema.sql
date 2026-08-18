@@ -38,8 +38,20 @@ CREATE TABLE IF NOT EXISTS expenses (
     title VARCHAR(255) NOT NULL,
     total_amount NUMERIC(10, 2) NOT NULL,
     payer_id INTEGER REFERENCES ledger_members(id) ON DELETE SET NULL,
+    is_personal BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Ensure is_personal column exists if table was created earlier without it
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_name='expenses' AND column_name='is_personal'
+    ) THEN
+        ALTER TABLE expenses ADD COLUMN is_personal BOOLEAN DEFAULT FALSE;
+    END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS expense_splits (
     id SERIAL PRIMARY KEY,

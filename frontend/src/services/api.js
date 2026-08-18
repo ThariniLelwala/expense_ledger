@@ -36,6 +36,8 @@ export const addLedgerMember = (ledgerId, data) => api.post(`/ledgers/${ledgerId
 // Expense API
 export const createExpense = (ledgerId, data) => api.post(`/ledgers/${ledgerId}/expenses`, data);
 export const getExpenses = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses`);
+export const getMyExpenses = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses/my-expenses`);
 export const getSettlements = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses/settlements`);
+export const getMySummary = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses/my-summary`);
 
 export default api;
