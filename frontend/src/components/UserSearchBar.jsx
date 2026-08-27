@@ -67,7 +67,7 @@ const UserSearchBar = ({ ledgerId, existingMembers, onMemberAdded }) => {
                 <Search className="w-4 h-4 text-textMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                     type="text"
-                    className="input-field pl-9 pr-8 text-sm placeholder:text-textMuted/70"
+                    className="input-field !pl-9 !pr-8 text-sm placeholder:text-textMuted/70"
                     placeholder="Search user by display name or username..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
