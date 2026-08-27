@@ -109,7 +109,7 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                                 <input
                                     type="text"
                                     className="input-field pl-10 pr-9 text-sm"
-                                    placeholder="Search by username..."
+                                    placeholder="Search by display name or username..."
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     autoFocus
@@ -123,27 +123,29 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                             <div className="space-y-2 mt-4">
                                 {!query.trim() ? (
                                     <p className="text-center py-6 text-xs text-textMuted">
-                                        Type a username above to search registered accounts.
+                                        Type a display name or username above to search registered accounts.
                                     </p>
                                 ) : results.length === 0 && !loading ? (
                                     <p className="text-center py-6 text-xs text-textMuted">
                                         No available users found matching "{query}".
                                     </p>
                                 ) : (
-                                    results.map(user => (
-                                        <div
-                                            key={user.id}
-                                            className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border hover:border-primary/50 transition-all"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs border border-primary/30">
-                                                    {user.username.charAt(0).toUpperCase()}
+                                    results.map(user => {
+                                        const displayName = user.display_name || user.username;
+                                        return (
+                                            <div
+                                                key={user.id}
+                                                className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border hover:border-primary/50 transition-all"
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs border border-primary/30 shrink-0">
+                                                        {displayName.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div className="flex flex-col text-left">
+                                                        <span className="font-semibold text-textMain text-sm leading-tight">{displayName}</span>
+                                                        <span className="block text-[11px] text-textMuted leading-tight">@{user.username}</span>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <span className="font-semibold text-textMain text-sm">{user.username}</span>
-                                                    <span className="block text-[10px] text-textMuted">Registered User</span>
-                                                </div>
-                                            </div>
 
                                             <button
                                                 onClick={() => handleAddUser(user)}
@@ -156,8 +158,9 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                                                     <><UserPlus className="w-3.5 h-3.5" /> + Add</>
                                                 )}
                                             </button>
-                                        </div>
-                                    ))
+                                            </div>
+                                        );
+                                    })
                                 )}
                             </div>
                         </>

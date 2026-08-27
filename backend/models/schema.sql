@@ -2,10 +2,24 @@ CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     username VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    display_name VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Ensure display_name column exists if table was created earlier without it
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_name='users' AND column_name='display_name'
+    ) THEN
+        ALTER TABLE users ADD COLUMN display_name VARCHAR(255);
+        UPDATE users SET display_name = username WHERE display_name IS NULL;
+    END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username));
+CREATE INDEX IF NOT EXISTS idx_users_display_name_lower ON users (LOWER(display_name));
 
 CREATE TABLE IF NOT EXISTS ledgers (
     id SERIAL PRIMARY KEY,

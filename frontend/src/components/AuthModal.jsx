@@ -6,6 +6,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
     const { login, register } = useAuth();
     const [isLogin, setIsLogin] = useState(defaultTab === 'login');
     const [username, setUsername] = useState('');
+    const [displayName, setDisplayName] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -16,7 +17,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
         e.preventDefault();
         setError('');
         if (!username || !password) {
-            setError('Please fill in all fields.');
+            setError('Please fill in all required fields.');
             return;
         }
 
@@ -25,7 +26,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
             if (isLogin) {
                 await login(username, password);
             } else {
-                await register(username, password);
+                await register(username, password, displayName);
             }
             onClose();
         } catch (err) {
@@ -65,7 +66,7 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
                         {isLogin ? 'Welcome Back!' : 'Create Account'}
                     </h3>
                     <p className="text-sm text-textMuted mb-2">
-                        {isLogin ? 'Sign in to access your ledgers and search friends.' : 'Create a global account to collaborate on trip ledgers.'}
+                        {isLogin ? 'Sign in to access your ledgers and search friends.' : 'Create an account to collaborate on trip ledgers.'}
                     </p>
 
                     {error && (
@@ -74,12 +75,32 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
                         </div>
                     )}
 
+                    {!isLogin && (
+                        <div>
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-1">
+                                Display Name (Full Name / Nickname)
+                            </label>
+                            <input
+                                type="text"
+                                className="input-field"
+                                placeholder="e.g. Alex Smith"
+                                value={displayName}
+                                onChange={(e) => setDisplayName(e.target.value)}
+                            />
+                            <p className="text-[11px] text-textMuted mt-1">
+                                Friendly name shown in ledgers and bills. Can be shared with others.
+                            </p>
+                        </div>
+                    )}
+
                     <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-1">Username</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-1">
+                            Username {!isLogin && <span className="text-primary normal-case font-normal">(Unique ID Handle)</span>}
+                        </label>
                         <input
                             type="text"
                             className="input-field"
-                            placeholder="Enter username"
+                            placeholder={isLogin ? "Enter username" : "e.g. alex99"}
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             autoFocus

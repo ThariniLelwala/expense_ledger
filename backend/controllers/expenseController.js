@@ -157,7 +157,10 @@ exports.getSettlements = async (req, res) => {
         }
 
         const membersRes = await db.query(
-            `SELECT lm.id, lm.ledger_id, lm.user_id, COALESCE(u.username, lm.name) AS name 
+            `SELECT lm.id, lm.ledger_id, lm.user_id, 
+                    COALESCE(u.display_name, u.username, lm.name) AS name,
+                    u.username,
+                    u.display_name
              FROM ledger_members lm 
              LEFT JOIN users u ON lm.user_id = u.id 
              WHERE lm.ledger_id = $1`,
@@ -203,7 +206,10 @@ exports.getMySummary = async (req, res) => {
 
         // Fetch all members, expenses, and splits for debt calculation
         const membersRes = await db.query(
-            `SELECT lm.id, lm.ledger_id, lm.user_id, COALESCE(u.username, lm.name) AS name 
+            `SELECT lm.id, lm.ledger_id, lm.user_id, 
+                    COALESCE(u.display_name, u.username, lm.name) AS name,
+                    u.username,
+                    u.display_name
              FROM ledger_members lm 
              LEFT JOIN users u ON lm.user_id = u.id 
              WHERE lm.ledger_id = $1`,

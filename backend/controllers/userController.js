@@ -9,7 +9,11 @@ exports.searchUsers = async (req, res) => {
 
     try {
         const usersRes = await db.query(
-            'SELECT id, username FROM users WHERE LOWER(username) LIKE LOWER($1) ORDER BY username ASC LIMIT 10',
+            `SELECT id, username, COALESCE(display_name, username) AS display_name 
+             FROM users 
+             WHERE LOWER(username) LIKE LOWER($1) OR LOWER(display_name) LIKE LOWER($1) 
+             ORDER BY display_name ASC, username ASC 
+             LIMIT 10`,
             [`%${q.trim()}%`]
         );
         res.json(usersRes.rows);

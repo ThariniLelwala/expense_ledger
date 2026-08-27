@@ -68,7 +68,7 @@ const UserSearchBar = ({ ledgerId, existingMembers, onMemberAdded }) => {
                 <input
                     type="text"
                     className="input-field pl-9 pr-8 text-sm placeholder:text-textMuted/70"
-                    placeholder="Search registered user by username..."
+                    placeholder="Search user by display name or username..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => query.trim() && setIsOpen(true)}
@@ -87,16 +87,20 @@ const UserSearchBar = ({ ledgerId, existingMembers, onMemberAdded }) => {
                     ) : (
                         results.map(user => {
                             const alreadyAdded = isMember(user.id);
+                            const displayName = user.display_name || user.username;
                             return (
                                 <div
                                     key={user.id}
                                     className="p-3 flex items-center justify-between hover:bg-secondary/40 transition-colors text-sm"
                                 >
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">
-                                            {user.username.charAt(0).toUpperCase()}
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0 border border-primary/30">
+                                            {displayName.charAt(0).toUpperCase()}
                                         </div>
-                                        <span className="font-medium text-textMain">{user.username}</span>
+                                        <div className="flex flex-col text-left">
+                                            <span className="font-medium text-textMain text-sm leading-tight">{displayName}</span>
+                                            <span className="text-[11px] text-textMuted leading-tight">@{user.username}</span>
+                                        </div>
                                     </div>
 
                                     {alreadyAdded ? (

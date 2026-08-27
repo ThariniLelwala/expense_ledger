@@ -18,7 +18,12 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
             
             <div className="flex justify-between items-end mb-6 pb-6 border-b border-border">
                 <div>
-                    <h2 className="text-2xl font-bold text-textMain">{member?.name}'s Details</h2>
+                    <h2 className="text-2xl font-bold text-textMain">
+                        {member?.name}'s Details
+                        {member?.username && member?.username !== member?.name && (
+                            <span className="text-sm font-normal text-textMuted ml-2">(@{member.username})</span>
+                        )}
+                    </h2>
                     <p className="text-textMuted mt-1">Transaction History & Summary</p>
                 </div>
                 <div className="text-right">

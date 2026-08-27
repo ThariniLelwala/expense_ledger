@@ -245,9 +245,14 @@ const LedgerDashboard = () => {
                             <div className="w-5 h-5 rounded-full bg-primary/30 text-primary flex items-center justify-center text-xs font-bold border border-primary/40">
                                 {m.name.charAt(0).toUpperCase()}
                             </div>
-                            <span className="font-medium text-xs">{m.name}</span>
+                            <div className="flex items-center gap-1">
+                                <span className="font-medium text-xs">{m.name}</span>
+                                {m.username && m.username !== m.name && (
+                                    <span className="text-[10px] text-textMuted font-normal">(@{m.username})</span>
+                                )}
+                            </div>
                             {m.user_id ? (
-                                <span title="Registered Account" className="text-primary text-xs"><UserCheck className="w-3.5 h-3.5" /></span>
+                                <span title={m.username ? `@${m.username} (Registered)` : "Registered Account"} className="text-primary text-xs"><UserCheck className="w-3.5 h-3.5" /></span>
                             ) : (
                                 <span className="text-[10px] text-textMuted bg-secondary px-1.5 py-0.5 rounded border border-border">Guest</span>
                             )}

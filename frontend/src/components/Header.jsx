@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { WalletCards, User, LogOut, LogIn, LayoutDashboard, Sun, Moon } from 'lucide-react';
+import { WalletCards, LogOut, LogIn, LayoutDashboard, Sun, Moon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -70,11 +70,16 @@ const Header = () => {
                         </div>
 
                         {user ? (
-                            <div className="flex items-center gap-3 bg-surface border border-border rounded-xl px-3 py-1.5">
-                                <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">
-                                    <User className="w-4 h-4" />
+                            <div className="flex items-center gap-2.5 bg-surface border border-border rounded-xl px-3 py-1.5">
+                                <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                                    {(user.display_name || user.username).charAt(0).toUpperCase()}
                                 </div>
-                                <span className="text-sm font-semibold text-textMain">{user.username}</span>
+                                <div className="flex flex-col text-left">
+                                    <span className="text-xs font-semibold text-textMain leading-tight">{user.display_name || user.username}</span>
+                                    {user.display_name && user.display_name !== user.username && (
+                                        <span className="text-[10px] text-textMuted leading-tight">@{user.username}</span>
+                                    )}
+                                </div>
                                 <button
                                     onClick={logout}
                                     title="Log Out"

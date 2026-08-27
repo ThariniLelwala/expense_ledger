@@ -17,9 +17,12 @@ exports.createLedger = async (req, res) => {
 
         // If creator is logged in, ensure creator is added
         if (creatorUserId) {
-            const creatorUser = await client.query('SELECT username FROM users WHERE id = $1', [creatorUserId]);
+            const creatorUser = await client.query('SELECT username, display_name FROM users WHERE id = $1', [creatorUserId]);
             if (creatorUser.rows.length > 0) {
-                memberEntries.push({ user_id: creatorUserId, name: creatorUser.rows[0].username });
+                memberEntries.push({ 
+                    user_id: creatorUserId, 
+                    name: creatorUser.rows[0].display_name || creatorUser.rows[0].username 
+                });
             }
         }
 
@@ -31,11 +34,17 @@ exports.createLedger = async (req, res) => {
                         memberEntries.push({ user_id: item.user_id, name: item.name || null });
                     }
                 } else if (typeof item === 'string' && item.trim()) {
-                    const existingUser = await client.query('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)', [item.trim()]);
+                    const existingUser = await client.query(
+                        'SELECT id, username, display_name FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(display_name) = LOWER($1)', 
+                        [item.trim()]
+                    );
                     if (existingUser.rows.length > 0) {
                         const uid = existingUser.rows[0].id;
                         if (!memberEntries.some(m => m.user_id === uid)) {
-                            memberEntries.push({ user_id: uid, name: existingUser.rows[0].username });
+                            memberEntries.push({ 
+                                user_id: uid, 
+                                name: existingUser.rows[0].display_name || existingUser.rows[0].username 
+                            });
                         }
                     } else {
                         memberEntries.push({ user_id: null, name: item.trim() });
@@ -53,9 +62,12 @@ exports.createLedger = async (req, res) => {
 
         await client.query('COMMIT');
         
-        // Fetch created members with joined username
+        // Fetch created members with joined display_name & username
         const membersRes = await client.query(
-            `SELECT lm.id, lm.ledger_id, lm.user_id, COALESCE(u.username, lm.name) AS name 
+            `SELECT lm.id, lm.ledger_id, lm.user_id, 
+                    COALESCE(u.display_name, u.username, lm.name) AS name,
+                    u.username,
+                    u.display_name
              FROM ledger_members lm 
              LEFT JOIN users u ON lm.user_id = u.id 
              WHERE lm.ledger_id = $1 
@@ -90,7 +102,10 @@ exports.getLedger = async (req, res) => {
         if (ledgerRes.rows.length === 0) return res.status(404).json({ error: 'Ledger not found' });
         
         const membersRes = await db.query(
-            `SELECT lm.id, lm.ledger_id, lm.user_id, COALESCE(u.username, lm.name) AS name 
+            `SELECT lm.id, lm.ledger_id, lm.user_id, 
+                    COALESCE(u.display_name, u.username, lm.name) AS name,
+                    u.username,
+                    u.display_name
              FROM ledger_members lm 
              LEFT JOIN users u ON lm.user_id = u.id 
              WHERE lm.ledger_id = $1 
@@ -155,14 +170,14 @@ exports.searchLedgerUsers = async (req, res) => {
         }
 
         const usersRes = await db.query(
-            `SELECT u.id, u.username 
+            `SELECT u.id, u.username, COALESCE(u.display_name, u.username) AS display_name 
              FROM users u
-             WHERE LOWER(u.username) LIKE LOWER($1)
+             WHERE (LOWER(u.username) LIKE LOWER($1) OR LOWER(u.display_name) LIKE LOWER($1))
                AND u.id NOT IN (
                    SELECT user_id FROM ledger_members 
                    WHERE ledger_id = $2 AND user_id IS NOT NULL
                )
-             ORDER BY u.username ASC 
+             ORDER BY display_name ASC, username ASC 
              LIMIT 10`,
             [`%${q.trim()}%`, id]
         );
@@ -204,16 +219,19 @@ exports.addMember = async (req, res) => {
             if (existing.rows.length > 0) {
                 return res.status(400).json({ error: 'User is already a member of this ledger' });
             }
-            const uRes = await db.query('SELECT username FROM users WHERE id = $1', [finalUserId]);
+            const uRes = await db.query('SELECT username, display_name FROM users WHERE id = $1', [finalUserId]);
             if (uRes.rows.length > 0) {
-                finalName = uRes.rows[0].username;
+                finalName = uRes.rows[0].display_name || uRes.rows[0].username;
             }
         } else if (finalName) {
-            // Check if user name matches a registered user
-            const uRes = await db.query('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)', [finalName]);
+            // Check if user name matches a registered user by username or display_name
+            const uRes = await db.query(
+                'SELECT id, username, display_name FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(display_name) = LOWER($1)', 
+                [finalName]
+            );
             if (uRes.rows.length > 0) {
                 finalUserId = uRes.rows[0].id;
-                finalName = uRes.rows[0].username;
+                finalName = uRes.rows[0].display_name || uRes.rows[0].username;
 
                 const existing = await db.query(
                     'SELECT * FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',

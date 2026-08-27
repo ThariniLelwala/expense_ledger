@@ -72,7 +72,7 @@ const MainDashboard = () => {
                             <Sparkles className="w-4 h-4" /> Trip Expense Workspace
                         </div>
                         <h2 className="text-3xl md:text-4xl font-extrabold text-textMain">
-                            {user ? `Welcome back, ${user.username}!` : 'Event & Trip Expense Ledger'}
+                            {user ? `Welcome back, ${user.display_name || user.username}!` : 'Event & Trip Expense Ledger'}
                         </h2>
                         <p className="text-textMuted mt-1 max-w-xl text-sm">
                             Manage multi-day trip ledgers, track custom cash payments, split itemized bills with selective sub-groups, and settle up effortlessly.
@@ -263,7 +263,7 @@ const MainDashboard = () => {
                                 />
                                 {user && (
                                     <p className="text-xs text-primary mt-1">
-                                        You ({user.username}) will automatically be linked as the primary participant.
+                                        You ({user.display_name || user.username}) will automatically be linked as the primary participant.
                                     </p>
                                 )}
                             </div>
