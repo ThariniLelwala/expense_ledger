@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/Header';
 import MainDashboard from './components/MainDashboard';
 import LedgerDashboard from './components/LedgerDashboard';
+import GuestLedgerView from './components/GuestLedgerView';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
                 <Route path="/dashboard" element={<MainDashboard />} />
                 <Route path="/ledger/:id" element={<LedgerDashboard />} />
                 <Route path="/ledgers/:id" element={<LedgerDashboard />} />
+                <Route path="/guest/:token" element={<GuestLedgerView />} />
               </Routes>
             </main>
           </div>

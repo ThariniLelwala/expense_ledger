@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getLedger, getExpenses, getMyExpenses, getSettlements, getMySummary, createLedger } from '../services/api';
-import { Users, Receipt, ArrowRightLeft, Plus, UserPlus, UserCheck, TrendingUp, TrendingDown, CheckCircle2, ArrowUpRight, ArrowDownLeft, Shield, Lock } from 'lucide-react';
+import { Users, Receipt, ArrowRightLeft, Plus, UserPlus, UserCheck, TrendingUp, TrendingDown, CheckCircle2, ArrowUpRight, ArrowDownLeft, Shield, Lock, Link2, Check } from 'lucide-react';
 import ExpenseModal from './ExpenseModal';
 import MemberDetail from './MemberDetail';
 import AddMemberModal from './AddMemberModal';
@@ -23,6 +23,16 @@ const LedgerDashboard = () => {
     const [isExpenseModalOpen, setExpenseModalOpen] = useState(false);
     const [isAddMemberModalOpen, setAddMemberModalOpen] = useState(false);
     const [selectedMemberId, setSelectedMemberId] = useState(null);
+    const [copiedMemberId, setCopiedMemberId] = useState(null);
+
+    const handleCopyInvite = (e, member) => {
+        e.stopPropagation();
+        if (!member.invite_token) return;
+        const url = `${window.location.origin}/guest/${member.invite_token}`;
+        navigator.clipboard.writeText(url);
+        setCopiedMemberId(member.id);
+        setTimeout(() => setCopiedMemberId(null), 2000);
+    };
 
     // Form state for creating ledger
     const [newLedgerTitle, setNewLedgerTitle] = useState('');
@@ -254,7 +264,22 @@ const LedgerDashboard = () => {
                             {m.user_id ? (
                                 <span title={m.username ? `@${m.username} (Registered)` : "Registered Account"} className="text-primary text-xs"><UserCheck className="w-3.5 h-3.5" /></span>
                             ) : (
-                                <span className="text-[10px] text-textMuted bg-secondary px-1.5 py-0.5 rounded border border-border">Guest</span>
+                                <div className="flex items-center gap-1">
+                                    <span className="text-[10px] text-textMuted bg-secondary px-1.5 py-0.5 rounded border border-border">Guest</span>
+                                    {m.invite_token && (
+                                        <button
+                                            onClick={(e) => handleCopyInvite(e, m)}
+                                            className="text-[10px] text-primary hover:text-primaryHover bg-primary/10 hover:bg-primary/20 px-1.5 py-0.5 rounded border border-primary/20 flex items-center gap-0.5 transition-colors"
+                                            title="Copy guest invite link"
+                                        >
+                                            {copiedMemberId === m.id ? (
+                                                <span className="flex items-center gap-0.5 text-success"><Check className="w-3 h-3" /> Copied</span>
+                                            ) : (
+                                                <span className="flex items-center gap-0.5"><Link2 className="w-3 h-3" /> Link</span>
+                                            )}
+                                        </button>
+                                    )}
+                                </div>
                             )}
                         </div>
                     ))}

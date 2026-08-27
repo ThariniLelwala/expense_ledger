@@ -108,7 +108,9 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                                 onChange={handlePayerChange}
                             >
                                 {members.map(m => (
-                                    <option key={m.id} value={m.id}>{m.name}</option>
+                                    <option key={m.id} value={m.id}>
+                                        {m.name}{m.username && m.username !== m.name ? ` (@${m.username})` : ''}
+                                    </option>
                                 ))}
                             </select>
                         </div>
@@ -156,10 +158,15 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                                                         : 'bg-background border-border text-textMuted hover:border-primary/50'
                                                 }`}
                                             >
-                                                <div className={`w-4 h-4 rounded shadow-inner flex items-center justify-center border ${isSelected ? 'bg-primary border-primary' : 'border-border bg-surface'}`}>
+                                                <div className={`w-4 h-4 rounded shadow-inner flex items-center justify-center border shrink-0 ${isSelected ? 'bg-primary border-primary' : 'border-border bg-surface'}`}>
                                                     {isSelected && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>}
                                                 </div>
-                                                {m.name}
+                                                <div className="flex flex-col text-left truncate">
+                                                    <span className="font-medium text-xs text-textMain truncate">{m.name}</span>
+                                                    {m.username && m.username !== m.name && (
+                                                        <span className="text-[10px] text-textMuted font-normal truncate">@{m.username}</span>
+                                                    )}
+                                                </div>
                                             </div>
                                         );
                                     })}

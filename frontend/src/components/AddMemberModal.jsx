@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Search, UserPlus, Loader2 } from 'lucide-react';
+import { X, Search, UserPlus, Loader2, Link2, Check } from 'lucide-react';
 import { searchLedgerUsers, addLedgerMember } from '../services/api';
 
 const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess }) => {
@@ -9,6 +9,8 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
     const [addingUserId, setAddingUserId] = useState(null);
     const [guestName, setGuestName] = useState('');
     const [addingGuest, setAddingGuest] = useState(false);
+    const [newlyCreatedGuest, setNewlyCreatedGuest] = useState(null);
+    const [copiedInvite, setCopiedInvite] = useState(false);
     const [activeTab, setActiveTab] = useState('search'); // 'search' or 'guest'
 
     useEffect(() => {
@@ -53,7 +55,8 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
 
         setAddingGuest(true);
         try {
-            await addLedgerMember(ledgerId, { name: guestName.trim() });
+            const res = await addLedgerMember(ledgerId, { name: guestName.trim() });
+            setNewlyCreatedGuest(res.data);
             setGuestName('');
             onSuccess();
         } catch (err) {
@@ -164,6 +167,40 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                                 )}
                             </div>
                         </>
+                    ) : newlyCreatedGuest ? (
+                        <div className="space-y-4 animate-in fade-in">
+                            <div className="p-4 rounded-xl bg-success/10 border border-success/30 text-center space-y-2">
+                                <div className="w-10 h-10 rounded-full bg-success/20 text-success flex items-center justify-center mx-auto">
+                                    <Check className="w-5 h-5" />
+                                </div>
+                                <h4 className="text-sm font-bold text-textMain">{newlyCreatedGuest.name} Added as Guest!</h4>
+                                <p className="text-xs text-textMuted">
+                                    Share this secure tokenized invite link with them so they can view balances and record expenses without an account:
+                                </p>
+                                <div className="p-2.5 rounded-lg bg-background border border-border flex items-center justify-between gap-2 mt-2">
+                                    <span className="text-xs text-textMuted truncate font-mono">
+                                        {window.location.origin}/guest/{newlyCreatedGuest.invite_token}
+                                    </span>
+                                    <button
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(`${window.location.origin}/guest/${newlyCreatedGuest.invite_token}`);
+                                            setCopiedInvite(true);
+                                            setTimeout(() => setCopiedInvite(false), 2000);
+                                        }}
+                                        className="btn-primary text-xs py-1.5 px-3 shrink-0 flex items-center gap-1 shadow-sm"
+                                    >
+                                        {copiedInvite ? <><Check className="w-3 h-3" /> Copied</> : <><Link2 className="w-3 h-3" /> Copy Link</>}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => setNewlyCreatedGuest(null)}
+                                className="btn-secondary w-full text-xs py-2 font-medium"
+                            >
+                                + Add Another Guest
+                            </button>
+                        </div>
                     ) : (
                         <form onSubmit={handleAddGuest} className="space-y-4">
                             <p className="text-xs text-textMuted">

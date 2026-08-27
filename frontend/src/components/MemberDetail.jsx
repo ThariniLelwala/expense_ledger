@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, Link2, Check, Sparkles } from 'lucide-react';
 
 const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
+    const [copied, setCopied] = useState(false);
     const member = members.find(m => m.id === memberId);
     const memberBalance = balances.find(b => b.member_id === memberId)?.net_balance || 0;
 
@@ -9,6 +10,13 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
     const involvedExpenses = expenses.filter(exp => 
         exp.payer_id === memberId || exp.splits.some(s => s.member_id === memberId)
     );
+
+    const handleCopyInvite = () => {
+        if (!member?.invite_token) return;
+        navigator.clipboard.writeText(`${window.location.origin}/guest/${member.invite_token}`);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
 
     return (
         <div className="card animate-in slide-in-from-right-4 duration-300">
@@ -33,6 +41,29 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
                     </div>
                 </div>
             </div>
+
+            {/* Guest Invite Link Banner */}
+            {!member?.user_id && member?.invite_token && (
+                <div className="mb-6 p-4 rounded-xl bg-primary/10 border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                        <div className="p-2 rounded-lg bg-primary/20 text-primary mt-0.5">
+                            <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div>
+                            <span className="text-xs font-semibold text-primary uppercase tracking-wider block">Tokenized Guest Access</span>
+                            <p className="text-xs text-textMuted mt-0.5">
+                                Share this link with <strong>{member.name}</strong> to let them view balances and add expenses without an account.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleCopyInvite}
+                        className="btn-primary text-xs py-2 px-3 flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-md"
+                    >
+                        {copied ? <><Check className="w-3.5 h-3.5" /> Link Copied!</> : <><Link2 className="w-3.5 h-3.5" /> Copy Invite Link</>}
+                    </button>
+                </div>
+            )}
 
             <h3 className="text-lg font-semibold mb-4 text-textMain">Involved Expenses</h3>
             {involvedExpenses.length === 0 ? (

@@ -40,4 +40,8 @@ export const getMyExpenses = (ledgerId) => api.get(`/ledgers/${ledgerId}/expense
 export const getSettlements = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses/settlements`);
 export const getMySummary = (ledgerId) => api.get(`/ledgers/${ledgerId}/expenses/my-summary`);
 
+// Guest API (Tokenized account-free access)
+export const getGuestLedger = (token) => api.get(`/guest/${token}`);
+export const createGuestExpense = (token, data) => api.post(`/guest/${token}/expenses`, data);
+
 export default api;

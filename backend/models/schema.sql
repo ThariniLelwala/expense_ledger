@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS ledger_members (
     id SERIAL PRIMARY KEY,
     ledger_id INTEGER REFERENCES ledgers(id) ON DELETE CASCADE,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    name VARCHAR(255)
+    name VARCHAR(255),
+    invite_token VARCHAR(64) UNIQUE
 );
 
 -- Ensure user_id column exists if table was created earlier without it
@@ -44,7 +45,17 @@ BEGIN
     ) THEN
         ALTER TABLE ledger_members ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
     END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns 
+        WHERE table_name='ledger_members' AND column_name='invite_token'
+    ) THEN
+        ALTER TABLE ledger_members ADD COLUMN invite_token VARCHAR(64) UNIQUE;
+        UPDATE ledger_members SET invite_token = md5(random()::text || id::text || clock_timestamp()::text) WHERE invite_token IS NULL;
+    END IF;
 END $$;
+
+CREATE INDEX IF NOT EXISTS idx_ledger_members_invite_token ON ledger_members (invite_token);
 
 CREATE TABLE IF NOT EXISTS expenses (
     id SERIAL PRIMARY KEY,
