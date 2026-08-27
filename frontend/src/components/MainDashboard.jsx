@@ -20,7 +20,12 @@ const MainDashboard = () => {
     const [creating, setCreating] = useState(false);
 
     useEffect(() => {
-        fetchUserLedgers();
+        if (user) {
+            fetchUserLedgers();
+        } else {
+            setLedgers([]);
+            setLoading(false);
+        }
     }, [user]);
 
     const fetchUserLedgers = async () => {
@@ -60,13 +65,13 @@ const MainDashboard = () => {
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
             {/* Top Welcome Banner */}
-            <div className="glass-panel p-8 relative overflow-hidden bg-gradient-to-r from-slate-900 via-surface to-slate-900 border border-slate-700/60">
+            <div className="glass-panel p-8 relative overflow-hidden bg-gradient-to-r from-background via-surface to-background border border-border">
                 <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div>
                         <div className="flex items-center gap-2 text-primary font-semibold text-sm mb-2">
                             <Sparkles className="w-4 h-4" /> Trip Expense Workspace
                         </div>
-                        <h2 className="text-3xl md:text-4xl font-extrabold text-white">
+                        <h2 className="text-3xl md:text-4xl font-extrabold text-textMain">
                             {user ? `Welcome back, ${user.username}!` : 'Event & Trip Expense Ledger'}
                         </h2>
                         <p className="text-textMuted mt-1 max-w-xl text-sm">
@@ -90,85 +95,142 @@ const MainDashboard = () => {
             </div>
 
             {/* Dashboard Content */}
-            <div className="space-y-6">
-                <div className="flex justify-between items-center">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <WalletCards className="w-5 h-5 text-primary" />
-                        {user ? 'My Associated Trip Ledgers' : 'Active Public Ledgers'}
-                    </h3>
-                    <span className="text-xs text-textMuted font-medium bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
-                        {ledgers.length} {ledgers.length === 1 ? 'Trip' : 'Trips'} Total
-                    </span>
-                </div>
-
-                {loading ? (
-                    <div className="text-center py-20 text-textMuted animate-pulse">
-                        Loading your trip ledgers...
-                    </div>
-                ) : ledgers.length === 0 ? (
-                    <div className="card text-center py-16 px-6 border-dashed border-slate-700/80 bg-slate-900/30">
-                        <WalletCards className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-                        <h4 className="text-lg font-bold text-white mb-1">No Trip Ledgers Found</h4>
-                        <p className="text-textMuted text-sm max-w-md mx-auto mb-6">
-                            You haven't created or been added to any trip ledgers yet. Start by creating a new trip!
+            {!user ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                    {/* Welcome Call to Action */}
+                    <div className="flex flex-col justify-center space-y-6">
+                        <h3 className="text-2xl md:text-3xl font-extrabold text-textMain leading-tight">
+                            Split trip expenses and manage debts with ease
+                        </h3>
+                        <p className="text-textMuted text-sm leading-relaxed max-w-lg">
+                            LedgerSync is a collaborative expense ledger designed specifically for events, vacations, and group activities. Log expenses, choose who is involved in each transaction, keep personal costs private, and see instantly who owes what.
                         </p>
-                        <button
-                            onClick={() => setIsCreateModalOpen(true)}
-                            className="btn-primary px-5 py-2.5 inline-flex items-center gap-2"
-                        >
-                            <Plus className="w-4 h-4" /> Create First Trip
-                        </button>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {ledgers.map(ledger => (
-                            <div
-                                key={ledger.id}
-                                onClick={() => navigate(`/ledger/${ledger.id}`)}
-                                className="card bg-surface hover:bg-slate-800/80 border border-slate-700/60 hover:border-primary/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
+                        <div className="flex flex-wrap gap-4 pt-2">
+                            <button
+                                onClick={() => {
+                                    setIsAuthModalOpen(true);
+                                }}
+                                className="btn-primary px-6 py-3 font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 text-sm animate-pulse"
                             >
-                                <div className="space-y-3">
-                                    <div className="flex justify-between items-start">
-                                        <h4 className="font-bold text-lg text-white group-hover:text-primary transition-colors line-clamp-1">
-                                            {ledger.title}
-                                        </h4>
-                                        <span className="text-xs text-textMuted flex items-center gap-1 bg-slate-900 px-2 py-1 rounded border border-slate-800 shrink-0">
-                                            <Calendar className="w-3 h-3" />
-                                            {new Date(ledger.created_at).toLocaleDateString()}
-                                        </span>
-                                    </div>
-
-                                    <div className="flex gap-3 text-xs text-textMuted pt-1">
-                                        <span className="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1 rounded-md border border-slate-800">
-                                            <Users className="w-3.5 h-3.5 text-primary" />
-                                            <strong className="text-slate-200">{ledger.member_count}</strong> Members
-                                        </span>
-                                        <span className="flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1 rounded-md border border-slate-800">
-                                            <DollarSign className="w-3.5 h-3.5 text-success" />
-                                            <strong className="text-slate-200">${parseFloat(ledger.total_expenses || 0).toFixed(2)}</strong> Total
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="mt-6 pt-4 border-t border-slate-700/40 flex justify-between items-center text-xs font-semibold text-primary group-hover:translate-x-1 transition-transform">
-                                    <span>Open Workspace</span>
-                                    <ArrowRight className="w-4 h-4" />
-                                </div>
-                            </div>
-                        ))}
+                                Get Started Now <ArrowRight className="w-4 h-4" />
+                            </button>
+                        </div>
                     </div>
-                )}
-            </div>
+
+                     {/* Features Card List */}
+                    <div className="grid grid-cols-1 gap-4">
+                        <div className="card hover:bg-secondary/40 transition-colors">
+                            <h4 className="font-bold text-textMain mb-1 flex items-center gap-2.5 text-sm">
+                                <span className="p-1.5 bg-primary/20 rounded-lg text-primary flex items-center justify-center"><Users className="w-4 h-4" /></span>
+                                Private Collaborations
+                            </h4>
+                            <p className="text-xs text-textMuted leading-relaxed">
+                                Ledger workspaces are strictly private. Only users added to the ledger can view or split expenses. No public access, no compromises.
+                            </p>
+                        </div>
+
+                        <div className="card hover:bg-secondary/40 transition-colors">
+                            <h4 className="font-bold text-textMain mb-1 flex items-center gap-2.5 text-sm">
+                                <span className="p-1.5 bg-success/20 rounded-lg text-success flex items-center justify-center"><DollarSign className="w-4 h-4" /></span>
+                                Selective Bill Splits
+                            </h4>
+                            <p className="text-xs text-textMuted leading-relaxed">
+                                Not everyone splits everything. Select a customized sub-group for each bill or transaction so costs are divided accurately.
+                            </p>
+                        </div>
+
+                        <div className="card hover:bg-secondary/40 transition-colors">
+                            <h4 className="font-bold text-textMain mb-1 flex items-center gap-2.5 text-sm">
+                                <span className="p-1.5 bg-purple-500/20 rounded-lg text-purple-400 flex items-center justify-center"><WalletCards className="w-4 h-4" /></span>
+                                Smart Debt Simplification
+                            </h4>
+                            <p className="text-xs text-textMuted leading-relaxed">
+                                LedgerSync automatically calculates settlements, simplifying complex back-and-forth debts into the minimum number of transfers.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                        <h3 className="text-xl font-bold text-textMain flex items-center gap-2">
+                            <WalletCards className="w-5 h-5 text-primary" />
+                            My Associated Trip Ledgers
+                        </h3>
+                        <span className="text-xs text-textMuted font-medium bg-secondary px-3 py-1 rounded-full border border-border">
+                            {ledgers.length} {ledgers.length === 1 ? 'Trip' : 'Trips'} Total
+                        </span>
+                    </div>
+
+                    {loading ? (
+                        <div className="text-center py-20 text-textMuted animate-pulse">
+                            Loading your trip ledgers...
+                        </div>
+                    ) : ledgers.length === 0 ? (
+                        <div className="card text-center py-16 px-6 border-dashed border-border bg-secondary/10">
+                            <WalletCards className="w-12 h-12 text-textMuted mx-auto mb-4" />
+                            <h4 className="text-lg font-bold text-textMain mb-1">No Trip Ledgers Found</h4>
+                            <p className="text-textMuted text-sm max-w-md mx-auto mb-6">
+                                You haven't created or been added to any trip ledgers yet. Start by creating a new trip!
+                            </p>
+                            <button
+                                onClick={() => setIsCreateModalOpen(true)}
+                                className="btn-primary px-5 py-2.5 inline-flex items-center gap-2"
+                            >
+                                <Plus className="w-4 h-4" /> Create First Trip
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {ledgers.map(ledger => (
+                                <div
+                                    key={ledger.id}
+                                    onClick={() => navigate(`/ledger/${ledger.id}`)}
+                                    className="card bg-surface hover:bg-secondary/40 border border-border hover:border-primary/50 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
+                                >
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-start">
+                                            <h4 className="font-bold text-lg text-textMain group-hover:text-primary transition-colors line-clamp-1">
+                                                {ledger.title}
+                                            </h4>
+                                            <span className="text-xs text-textMuted flex items-center gap-1 bg-background px-2 py-1 rounded border border-border shrink-0">
+                                                <Calendar className="w-3 h-3" />
+                                                {new Date(ledger.created_at).toLocaleDateString()}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex gap-3 text-xs text-textMuted pt-1">
+                                            <span className="flex items-center gap-1.5 bg-background px-2.5 py-1 rounded-md border border-border">
+                                                <Users className="w-3.5 h-3.5 text-primary" />
+                                                <strong className="text-textMain">{ledger.member_count}</strong> Members
+                                            </span>
+                                            <span className="flex items-center gap-1.5 bg-background px-2.5 py-1 rounded-md border border-border">
+                                                <DollarSign className="w-3.5 h-3.5 text-success" />
+                                                <strong className="text-textMain">${parseFloat(ledger.total_expenses || 0).toFixed(2)}</strong> Total
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-6 pt-4 border-t border-border/40 flex justify-between items-center text-xs font-semibold text-primary group-hover:translate-x-1 transition-transform">
+                                        <span>Open Workspace</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Create Trip Modal */}
             {isCreateModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in">
-                    <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-slate-700/80 overflow-hidden flex flex-col">
-                        <div className="flex justify-between items-center p-5 border-b border-slate-700/50 bg-slate-800/40">
-                            <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in">
+                    <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-border overflow-hidden flex flex-col">
+                        <div className="flex justify-between items-center p-5 border-b border-border bg-secondary/40">
+                            <h2 className="text-xl font-bold text-textMain flex items-center gap-2">
                                 <Plus className="w-5 h-5 text-primary" /> Create New Trip Ledger
                             </h2>
-                            <button onClick={() => setIsCreateModalOpen(false)} className="text-textMuted hover:text-white p-1">
+                            <button onClick={() => setIsCreateModalOpen(false)} className="text-textMuted hover:text-textMain p-1">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>

@@ -4,7 +4,21 @@ const { simplifyDebts } = require('../utils/splitter');
 exports.createExpense = async (req, res) => {
     const { ledger_id } = req.params;
     const { title, total_amount, payer_id, split_among, is_personal } = req.body;
-    // split_among should be an array of member_ids involved
+    const userId = req.user.id;
+
+    // Verify ledger membership
+    try {
+        const memberCheck = await db.query(
+            'SELECT 1 FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',
+            [ledger_id, userId]
+        );
+        if (memberCheck.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
+        }
+    } catch (err) {
+        console.error('Error verifying membership:', err);
+        return res.status(500).json({ error: 'Server error verifying membership: ' + err.message });
+    }
 
     const isPersonalExpense = Boolean(is_personal);
     const finalSplitAmong = isPersonalExpense ? [payer_id] : (split_among || []);
@@ -42,16 +56,14 @@ exports.createExpense = async (req, res) => {
 
 exports.getLedgerExpenses = async (req, res) => {
     const { ledger_id } = req.params;
-    const userId = req.user ? req.user.id : null;
+    const userId = req.user.id;
 
     try {
-        let memberId = null;
-        if (userId) {
-            const mRes = await db.query('SELECT id FROM ledger_members WHERE ledger_id = $1 AND user_id = $2', [ledger_id, userId]);
-            if (mRes.rows.length > 0) {
-                memberId = mRes.rows[0].id;
-            }
+        const mRes = await db.query('SELECT id FROM ledger_members WHERE ledger_id = $1 AND user_id = $2', [ledger_id, userId]);
+        if (mRes.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
         }
+        const memberId = mRes.rows[0].id;
 
         const expensesRes = await db.query('SELECT * FROM expenses WHERE ledger_id = $1 ORDER BY created_at DESC', [ledger_id]);
         
@@ -69,15 +81,13 @@ exports.getLedgerExpenses = async (req, res) => {
             };
         });
 
-        // Enforce strict sub-group & personal privacy if user is identified
-        if (memberId) {
-            expenses = expenses.filter(exp => {
-                if (exp.is_personal) {
-                    return exp.payer_id === memberId;
-                }
-                return exp.payer_id === memberId || exp.splits.some(s => s.member_id === memberId);
-            });
-        }
+        // Enforce strict sub-group & personal privacy
+        expenses = expenses.filter(exp => {
+            if (exp.is_personal) {
+                return exp.payer_id === memberId;
+            }
+            return exp.payer_id === memberId || exp.splits.some(s => s.member_id === memberId);
+        });
 
         res.json(expenses);
     } catch (err) {
@@ -135,7 +145,17 @@ exports.getMyExpenses = async (req, res) => {
 
 exports.getSettlements = async (req, res) => {
     const { ledger_id } = req.params;
+    const userId = req.user.id;
     try {
+        // Verify ledger membership
+        const memberCheck = await db.query(
+            'SELECT 1 FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',
+            [ledger_id, userId]
+        );
+        if (memberCheck.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
+        }
+
         const membersRes = await db.query(
             `SELECT lm.id, lm.ledger_id, lm.user_id, COALESCE(u.username, lm.name) AS name 
              FROM ledger_members lm 

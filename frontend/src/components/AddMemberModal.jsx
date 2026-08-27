@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Search, UserPlus, Loader2, UserCheck, User } from 'lucide-react';
+import { X, Search, UserPlus, Loader2 } from 'lucide-react';
 import { searchLedgerUsers, addLedgerMember } from '../services/api';
 
 const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess }) => {
@@ -64,26 +64,26 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in">
-            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-slate-700/80 overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in">
+            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-border overflow-hidden flex flex-col max-h-[85vh]">
                 {/* Modal Header */}
-                <div className="flex justify-between items-center p-5 border-b border-slate-700/50 bg-slate-800/40">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <div className="flex justify-between items-center p-5 border-b border-border bg-secondary/40">
+                    <h2 className="text-xl font-bold text-textMain flex items-center gap-2">
                         <UserPlus className="w-5 h-5 text-primary" /> Add Trip Member
                     </h2>
-                    <button onClick={onClose} className="text-textMuted hover:text-white transition-colors p-1">
+                    <button onClick={onClose} className="text-textMuted hover:text-textMain transition-colors p-1">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-slate-700/60 bg-slate-900/50 px-5 pt-3 gap-4">
+                <div className="flex border-b border-border bg-secondary/20 px-5 pt-3 gap-4">
                     <button
                         onClick={() => setActiveTab('search')}
                         className={`pb-2.5 text-sm font-semibold border-b-2 transition-all ${
                             activeTab === 'search'
                                 ? 'border-primary text-primary'
-                                : 'border-transparent text-textMuted hover:text-white'
+                                : 'border-transparent text-textMuted hover:text-textMain'
                         }`}
                     >
                         Search Registered Users
@@ -93,7 +93,7 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                         className={`pb-2.5 text-sm font-semibold border-b-2 transition-all ${
                             activeTab === 'guest'
                                 ? 'border-primary text-primary'
-                                : 'border-transparent text-textMuted hover:text-white'
+                                : 'border-transparent text-textMuted hover:text-textMain'
                         }`}
                     >
                         Add Guest / Non-Registered
@@ -133,14 +133,14 @@ const AddMemberModal = ({ isOpen, ledgerId, existingMembers, onClose, onSuccess 
                                     results.map(user => (
                                         <div
                                             key={user.id}
-                                            className="flex items-center justify-between p-3 rounded-xl bg-background/60 border border-slate-700/50 hover:border-slate-600 transition-all"
+                                            className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border hover:border-primary/50 transition-all"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs border border-primary/30">
                                                     {user.username.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
-                                                    <span className="font-semibold text-white text-sm">{user.username}</span>
+                                                    <span className="font-semibold text-textMain text-sm">{user.username}</span>
                                                     <span className="block text-[10px] text-textMuted">Registered User</span>
                                                 </div>
                                             </div>

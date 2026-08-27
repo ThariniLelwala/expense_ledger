@@ -1,16 +1,44 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #0f172a;
-  --color-surface: #1e293b;
-  --color-primary: #3b82f6;
-  --color-primaryHover: #2563eb;
-  --color-secondary: #64748b;
-  --color-textMain: #f8fafc;
-  --color-textMuted: #94a3b8;
-  --color-success: #10b981;
-  --color-danger: #ef4444;
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --secondary: #f1f5f9;
+  --border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --success: #10b981;
+  --danger: #ef4444;
   --font-sans: 'Inter', sans-serif;
+}
+
+html.dark {
+  --background: #0b111e;
+  --surface: #152033;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --secondary: #1e293b;
+  --border: #223147;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --success: #34d399;
+  --danger: #f87171;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primaryHover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-border: var(--border);
+  --color-textMain: var(--text-main);
+  --color-textMuted: var(--text-muted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sans);
 }
 
 body {
@@ -18,6 +46,7 @@ body {
   color: var(--color-textMain);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-primary {
@@ -26,8 +55,8 @@ body {
   font-weight: 500;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  transition: background-color 0.2s ease;
-  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
 }
 
 .btn-primary:hover {
@@ -35,31 +64,36 @@ body {
 }
 
 .btn-secondary {
-  background-color: var(--color-surface);
+  background-color: var(--color-secondary);
   color: var(--color-textMain);
-  border: 1px solid rgb(71 85 105);
+  border: 1px solid var(--color-border);
   font-weight: 500;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .btn-secondary:hover {
-  background-color: rgb(51 65 85);
+  background-color: var(--color-border);
 }
 
 .card {
   background-color: var(--color-surface);
   border-radius: 0.75rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(51, 65, 85, 0.5);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-border);
   padding: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+html.dark .card {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
 }
 
 .input-field {
   width: 100%;
-  background-color: rgb(15 23 42);
-  border: 1px solid rgb(51 65 85);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   color: var(--color-textMain);
@@ -69,15 +103,22 @@ body {
 .input-field:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
 }
 
 .glass-panel {
-  background-color: rgba(30, 41, 59, 0.8);
+  background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 0.75rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+html.dark .glass-panel {
+  background-color: rgba(21, 32, 51, 0.85);
+  border: 1px solid rgba(34, 49, 71, 0.8);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
 }
 
 /* Custom Scrollbar */
@@ -86,12 +127,13 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a; 
+  background: var(--color-background); 
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155; 
+  background: var(--color-secondary); 
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569; 
+  background: var(--color-border); 
 }
+

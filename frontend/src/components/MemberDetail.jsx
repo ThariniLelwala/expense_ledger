@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
     const member = members.find(m => m.id === memberId);
@@ -16,9 +16,9 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
                 <ArrowLeft className="w-4 h-4" /> Back to Dashboard
             </button>
             
-            <div className="flex justify-between items-end mb-6 pb-6 border-b border-slate-700/50">
+            <div className="flex justify-between items-end mb-6 pb-6 border-b border-border">
                 <div>
-                    <h2 className="text-2xl font-bold text-white">{member?.name}'s Details</h2>
+                    <h2 className="text-2xl font-bold text-textMain">{member?.name}'s Details</h2>
                     <p className="text-textMuted mt-1">Transaction History & Summary</p>
                 </div>
                 <div className="text-right">
@@ -29,9 +29,9 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
                 </div>
             </div>
 
-            <h3 className="text-lg font-semibold mb-4 text-slate-300">Involved Expenses</h3>
+            <h3 className="text-lg font-semibold mb-4 text-textMain">Involved Expenses</h3>
             {involvedExpenses.length === 0 ? (
-                <div className="text-center py-8 text-textMuted bg-background/50 rounded-lg border border-dashed border-slate-700">
+                <div className="text-center py-8 text-textMuted bg-secondary/30 rounded-lg border border-dashed border-border">
                     No transactions found for this member.
                 </div>
             ) : (
@@ -45,10 +45,10 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
                         const netForThisExpense = totalPaid - owed;
 
                         return (
-                            <div key={exp.id} className="p-4 rounded-xl bg-background/80 border border-slate-700/50 hover:bg-slate-800 transition-colors">
+                            <div key={exp.id} className="p-4 rounded-xl bg-secondary/30 border border-border hover:bg-secondary/60 transition-colors">
                                 <div className="flex justify-between items-start mb-3">
                                     <div>
-                                        <h4 className="font-semibold text-lg text-white">{exp.title}</h4>
+                                        <h4 className="font-semibold text-lg text-textMain">{exp.title}</h4>
                                         <p className="text-sm text-textMuted">
                                             {paid ? 'You paid' : `${members.find(m => m.id === exp.payer_id)?.name} paid`} ${parseFloat(exp.total_amount).toFixed(2)}
                                         </p>
@@ -57,12 +57,12 @@ const MemberDetail = ({ memberId, members, expenses, balances, onBack }) => {
                                         {netForThisExpense > 0 ? '+' : ''}{netForThisExpense.toFixed(2)}
                                     </div>
                                 </div>
-                                <div className="flex gap-4 text-sm bg-surface p-2 rounded-lg border border-slate-700">
+                                <div className="flex gap-4 text-sm bg-surface p-2 rounded-lg border border-border">
                                     <div className="flex-1 flex flex-col">
                                         <span className="text-textMuted text-xs">Share (Owed)</span>
                                         <span className="font-medium text-danger">-${owed.toFixed(2)}</span>
                                     </div>
-                                    <div className="w-px bg-slate-700"></div>
+                                    <div className="w-px bg-border"></div>
                                     <div className="flex-1 flex flex-col">
                                         <span className="text-textMuted text-xs">Paid Out</span>
                                         <span className="font-medium text-success">+${totalPaid.toFixed(2)}</span>

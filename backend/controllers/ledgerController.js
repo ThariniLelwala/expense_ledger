@@ -75,7 +75,17 @@ exports.createLedger = async (req, res) => {
 
 exports.getLedger = async (req, res) => {
     const { id } = req.params;
+    const userId = req.user.id;
     try {
+        // Verify ledger membership
+        const memberCheck = await db.query(
+            'SELECT 1 FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',
+            [id, userId]
+        );
+        if (memberCheck.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
+        }
+
         const ledgerRes = await db.query('SELECT * FROM ledgers WHERE id = $1', [id]);
         if (ledgerRes.rows.length === 0) return res.status(404).json({ error: 'Ledger not found' });
         
@@ -106,30 +116,18 @@ exports.getAllLedgers = async (req, res) => {
 };
 
 exports.getUserLedgers = async (req, res) => {
+    const userId = req.user.id;
     try {
-        let query;
-        let params = [];
-        if (req.user && req.user.id) {
-            query = `
-                SELECT DISTINCT l.*, 
-                       (SELECT COUNT(*) FROM ledger_members lm WHERE lm.ledger_id = l.id) AS member_count,
-                       (SELECT COALESCE(SUM(total_amount), 0) FROM expenses e WHERE e.ledger_id = l.id) AS total_expenses
-                FROM ledgers l
-                JOIN ledger_members lm ON l.id = lm.ledger_id
-                WHERE lm.user_id = $1
-                ORDER BY l.created_at DESC
-            `;
-            params = [req.user.id];
-        } else {
-            query = `
-                SELECT l.*, 
-                       (SELECT COUNT(*) FROM ledger_members lm WHERE lm.ledger_id = l.id) AS member_count,
-                       (SELECT COALESCE(SUM(total_amount), 0) FROM expenses e WHERE e.ledger_id = l.id) AS total_expenses
-                FROM ledgers l
-                ORDER BY l.created_at DESC
-            `;
-        }
-        const ledgers = await db.query(query, params);
+        const query = `
+            SELECT DISTINCT l.*, 
+                   (SELECT COUNT(*) FROM ledger_members lm WHERE lm.ledger_id = l.id) AS member_count,
+                   (SELECT COALESCE(SUM(total_amount), 0) FROM expenses e WHERE e.ledger_id = l.id) AS total_expenses
+            FROM ledgers l
+            JOIN ledger_members lm ON l.id = lm.ledger_id
+            WHERE lm.user_id = $1
+            ORDER BY l.created_at DESC
+        `;
+        const ledgers = await db.query(query, [userId]);
         res.json(ledgers.rows);
     } catch (err) {
         console.error('Error fetching user ledgers:', err);
@@ -140,12 +138,22 @@ exports.getUserLedgers = async (req, res) => {
 exports.searchLedgerUsers = async (req, res) => {
     const { id } = req.params; // ledger_id
     const { q } = req.query;
+    const userId = req.user.id;
 
     if (!q || !q.trim()) {
         return res.json([]);
     }
 
     try {
+        // Verify ledger membership
+        const memberCheck = await db.query(
+            'SELECT 1 FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',
+            [id, userId]
+        );
+        if (memberCheck.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
+        }
+
         const usersRes = await db.query(
             `SELECT u.id, u.username 
              FROM users u
@@ -168,12 +176,22 @@ exports.searchLedgerUsers = async (req, res) => {
 exports.addMember = async (req, res) => {
     const { id } = req.params; // ledger_id
     const { user_id, name } = req.body;
+    const requesterId = req.user.id;
 
     if (!user_id && (!name || !name.trim())) {
         return res.status(400).json({ error: 'User ID or member name is required' });
     }
 
     try {
+        // Verify ledger membership
+        const memberCheck = await db.query(
+            'SELECT 1 FROM ledger_members WHERE ledger_id = $1 AND user_id = $2',
+            [id, requesterId]
+        );
+        if (memberCheck.rows.length === 0) {
+            return res.status(403).json({ error: 'Access denied: You are not involved in this ledger.' });
+        }
+
         let finalUserId = user_id || null;
         let finalName = name ? name.trim() : null;
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, UserCheck, Shield, Lock } from 'lucide-react';
+import { X, Shield, Lock } from 'lucide-react';
 import { createExpense } from '../services/api';
 
 const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
@@ -63,13 +63,13 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in">
-            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-slate-700/80 overflow-hidden flex flex-col max-h-[90vh]">
-                <div className="flex justify-between items-center p-4 border-b border-slate-700/50 bg-slate-800/40">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in">
+            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-border overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="flex justify-between items-center p-4 border-b border-border bg-secondary/40">
+                    <h2 className="text-xl font-bold text-textMain flex items-center gap-2">
                         Add Expense
                     </h2>
-                    <button onClick={onClose} className="text-textMuted hover:text-white transition-colors p-1">
+                    <button onClick={onClose} className="text-textMuted hover:text-textMain transition-colors p-1">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -114,13 +114,13 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                         </div>
 
                         {/* Personal Expense Toggle */}
-                        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 flex items-center justify-between cursor-pointer" onClick={() => handlePersonalToggle({ target: { checked: !isPersonal } })}>
+                        <div className="p-3.5 rounded-xl bg-background border border-border flex items-center justify-between cursor-pointer" onClick={() => handlePersonalToggle({ target: { checked: !isPersonal } })}>
                             <div className="flex items-center gap-3">
-                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isPersonal ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-slate-800 text-textMuted'}`}>
+                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isPersonal ? 'bg-primary/20 text-primary border border-primary/40' : 'bg-secondary text-textMuted'}`}>
                                     <Lock className="w-4 h-4" />
                                 </div>
                                 <div>
-                                    <span className="text-sm font-semibold text-white block">Personal Expense (Only for me)</span>
+                                    <span className="text-sm font-semibold text-textMain block">Personal Expense (Only for me)</span>
                                     <span className="text-[11px] text-textMuted block">Keep isolated from group debt settlements</span>
                                 </div>
                             </div>
@@ -129,7 +129,7 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                                 checked={isPersonal}
                                 onChange={handlePersonalToggle}
                                 onClick={(e) => e.stopPropagation()}
-                                className="w-4 h-4 text-primary rounded border-slate-700 focus:ring-primary"
+                                className="w-4 h-4 text-primary rounded border-border focus:ring-primary"
                             />
                         </div>
 
@@ -139,7 +139,7 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                                 {isPersonal ? 'Split Target (Solo Personal)' : 'Split Among (Select Sub-Group)'}
                             </label>
                             {isPersonal ? (
-                                <div className="p-3 rounded-lg bg-slate-900 border border-primary/40 text-xs text-primary font-medium flex items-center gap-2">
+                                <div className="p-3 rounded-lg bg-secondary border border-primary/40 text-xs text-primary font-medium flex items-center gap-2">
                                     <Shield className="w-4 h-4" /> Solo personal expense—only assigned to {members.find(m => m.id === parseInt(payerId))?.name || 'payer'}.
                                 </div>
                             ) : (
@@ -152,11 +152,11 @@ const ExpenseModal = ({ ledgerId, members, onClose, onSuccess }) => {
                                                 onClick={() => toggleMember(m.id)}
                                                 className={`p-2.5 rounded-lg border cursor-pointer flex items-center gap-2 transition-all duration-200 text-xs ${
                                                     isSelected 
-                                                        ? 'bg-primary/20 border-primary text-white font-medium' 
-                                                        : 'bg-background border-slate-700/80 text-textMuted hover:border-slate-500'
+                                                        ? 'bg-primary/10 border-primary text-primary font-semibold' 
+                                                        : 'bg-background border-border text-textMuted hover:border-primary/50'
                                                 }`}
                                             >
-                                                <div className={`w-4 h-4 rounded shadow-inner flex items-center justify-center border ${isSelected ? 'bg-primary border-primary' : 'border-slate-600 bg-surface'}`}>
+                                                <div className={`w-4 h-4 rounded shadow-inner flex items-center justify-center border ${isSelected ? 'bg-primary border-primary' : 'border-border bg-surface'}`}>
                                                     {isSelected && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>}
                                                 </div>
                                                 {m.name}

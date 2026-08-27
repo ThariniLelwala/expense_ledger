@@ -79,7 +79,7 @@ const UserSearchBar = ({ ledgerId, existingMembers, onMemberAdded }) => {
             </div>
 
             {isOpen && (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-slate-700/80 rounded-xl shadow-2xl z-50 max-h-60 overflow-y-auto divide-y divide-slate-800">
+                <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-border rounded-xl shadow-2xl z-50 max-h-60 overflow-y-auto divide-y divide-border">
                     {results.length === 0 ? (
                         <div className="p-3 text-center text-sm text-textMuted">
                             No users found matching "{query}"
@@ -90,13 +90,13 @@ const UserSearchBar = ({ ledgerId, existingMembers, onMemberAdded }) => {
                             return (
                                 <div
                                     key={user.id}
-                                    className="p-3 flex items-center justify-between hover:bg-slate-800/80 transition-colors text-sm"
+                                    className="p-3 flex items-center justify-between hover:bg-secondary/40 transition-colors text-sm"
                                 >
                                     <div className="flex items-center gap-2">
                                         <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">
                                             {user.username.charAt(0).toUpperCase()}
                                         </div>
-                                        <span className="font-medium text-white">{user.username}</span>
+                                        <span className="font-medium text-textMain">{user.username}</span>
                                     </div>
 
                                     {alreadyAdded ? (

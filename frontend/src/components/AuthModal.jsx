@@ -36,32 +36,32 @@ const AuthModal = ({ isOpen, onClose, defaultTab = 'login' }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in">
-            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-slate-700/80 overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in">
+            <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md border border-border overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="flex justify-between items-center p-5 border-b border-slate-700/50 bg-slate-800/40">
-                    <div className="flex gap-2 p-1 bg-slate-900/80 rounded-xl border border-slate-700/60">
+                <div className="flex justify-between items-center p-5 border-b border-border bg-secondary/40">
+                    <div className="flex gap-2 p-1 bg-background rounded-xl border border-border">
                         <button
                             onClick={() => { setIsLogin(true); setError(''); }}
-                            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${isLogin ? 'bg-primary text-white shadow-md' : 'text-textMuted hover:text-white'}`}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${isLogin ? 'bg-primary text-white shadow-md' : 'text-textMuted hover:text-textMain'}`}
                         >
                             Log In
                         </button>
                         <button
                             onClick={() => { setIsLogin(false); setError(''); }}
-                            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${!isLogin ? 'bg-primary text-white shadow-md' : 'text-textMuted hover:text-white'}`}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${!isLogin ? 'bg-primary text-white shadow-md' : 'text-textMuted hover:text-textMain'}`}
                         >
                             Register
                         </button>
                     </div>
-                    <button onClick={onClose} className="text-textMuted hover:text-white transition-colors p-1">
+                    <button onClick={onClose} className="text-textMuted hover:text-textMain transition-colors p-1">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    <h3 className="text-xl font-bold text-white">
+                    <h3 className="text-xl font-bold text-textMain">
                         {isLogin ? 'Welcome Back!' : 'Create Account'}
                     </h3>
                     <p className="text-sm text-textMuted mb-2">
